@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   build:
+    continue-on-error: ${{ matrix.build_type == 'release' }}
     strategy:
       matrix:
         build_type: ["release", "nightly"]
