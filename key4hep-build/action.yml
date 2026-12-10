@@ -40,11 +40,6 @@ runs:
       shell: bash
       run: |
         set -e
-        if [ -x "$(command -v mold)" ]; then
-          rm /usr/bin/ld
-          ln -s /usr/bin/mold /usr/bin/ld
-          echo "Using the mold linker"
-        fi
         if [[ "${{ inputs.stack }}" =~ cvmfs ]]; then
           source ${{ inputs.stack }}
         elif [ "${{ inputs.build_type }}" = "release" ]; then
@@ -54,6 +49,12 @@ runs:
         else
           echo "Unknown build type"
           exit 1
+        fi
+        # Use mold only for the CMake build and only if the stack provides it,
+        # so that anything compiled during the tests uses the default linker
+        if [ -x "$(command -v ld.mold)" ] && [[ "$(command -v ld.mold)" != /usr/* ]]; then
+          K4_USE_MOLD=1
+          echo "Using $(ld.mold --version | cut -d' ' -f1-2) from $(command -v ld.mold) for the build"
         fi
         if [[ "$KEY4HEP_STACK" == *"hsf.org"* ]]; then
           if command -v mold &>/dev/null; then
@@ -117,6 +118,10 @@ runs:
           CXX_STANDARD="20"
         fi
         echo "Using C++ standard ${CXX_STANDARD} (GCC major version: ${GCC_MAJOR:-unknown})"
+        LINKER_ARGS=""
+        if [ -n "${K4_USE_MOLD}" ]; then
+          LINKER_ARGS="-DCMAKE_LINKER_TYPE=MOLD"
+        fi
         set -x
         cmake .. \
           -DCMAKE_CXX_STANDARD=${CXX_STANDARD} \
@@ -124,6 +129,7 @@ runs:
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
           -DCMAKE_CXX_FLAGS="-Werror -Wno-error=cpp -Wno-error=deprecated-declarations" \
           -G Ninja \
+          ${LINKER_ARGS} \
           ${K4_CMAKE_EXTRA_ARGS}
         set +x
 
