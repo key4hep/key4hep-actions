@@ -33,6 +33,8 @@ runs:
         set -e
         export CCACHE_DIR=/root/.cache/ccache
         export CCACHE_SLOPPINESS=include_file_ctime,include_file_mtime
+        echo "CCACHE_DIR=$CCACHE_DIR" >> $GITHUB_ENV
+        echo "CCACHE_SLOPPINESS=$CCACHE_SLOPPINESS" >> $GITHUB_ENV
         ccache --set-config=max_size=500M
         ccache -z
 
