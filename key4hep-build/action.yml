@@ -128,6 +128,8 @@ runs:
           -DCMAKE_INSTALL_PREFIX=../install \
           -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
           -DCMAKE_CXX_FLAGS="-Werror -Wno-error=cpp -Wno-error=deprecated-declarations" \
+          -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-z,defs" \
+          -DCMAKE_MODULE_LINKER_FLAGS="-Wl,-z,defs" \
           -G Ninja \
           ${LINKER_ARGS} \
           ${K4_CMAKE_EXTRA_ARGS}
